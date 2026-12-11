@@ -9,6 +9,57 @@ import { withLock } from '../utils/lock.js';
 const HOUR = 60 * 60 * 1000;
 const MAX_DAYS_AHEAD = 90;
 
+/** A trainer who is approved and whose account is active, or a 404. */
+async function findBookableTrainer(trainerId) {
+  const trainer = await Trainer.findOne({ _id: trainerId, isApproved: true });
+  if (!trainer || !(await User.exists({ _id: trainer.user, isActive: true }))) {
+    throw ApiError.notFound('This trainer is not available for booking');
+  }
+  return trainer;
+}
+
+/** A session must start at least an hour from now and at most MAX_DAYS_AHEAD days away. */
+function assertBookableTime(start) {
+  const now = Date.now();
+  if (start.getTime() < now + HOUR) {
+    throw ApiError.badRequest('Please choose a time at least 1 hour from now', { sessionDate: 'Too soon' });
+  }
+  if (start.getTime() > now + MAX_DAYS_AHEAD * 24 * HOUR) {
+    throw ApiError.badRequest(`Sessions can be booked up to ${MAX_DAYS_AHEAD} days ahead`, { sessionDate: 'Too far ahead' });
+  }
+}
+
+function assertModeOffered(trainer, mode) {
+  if (trainer.availability !== 'both' && trainer.availability !== mode) {
+    throw ApiError.badRequest(`This trainer only offers ${trainer.availability} sessions`, { mode: 'Not offered' });
+  }
+}
+
+/** Checks for an overlapping session and creates the booking, one request at a time per trainer. */
+function createIfSlotFree(trainer, slot) {
+  return withLock(`trainer:${trainer._id}`, async () => {
+    const clash = await Booking.exists({
+      trainer: trainer._id,
+      status: { $in: ['pending', 'confirmed'] },
+      sessionDate: { $lt: slot.end },
+      sessionEnd: { $gt: slot.start },
+    });
+    if (clash) throw ApiError.conflict('The trainer is already booked at that time. Please pick another slot.');
+
+    return Booking.create({
+      customer: slot.customerId,
+      trainer: trainer._id,
+      sessionDate: slot.start,
+      sessionEnd: slot.end,
+      durationHours: slot.durationHours,
+      mode: slot.mode,
+      hourlyRate: trainer.hourlyRate,
+      totalCost: trainer.hourlyRate * slot.durationHours,
+      notes: slot.notes,
+    });
+  });
+}
+
 /** POST /api/bookings (customer with an active membership) */
 export async function createBooking(req, res) {
   const { trainer: trainerId, sessionDate, durationHours, mode, notes } = req.body;
@@ -17,45 +68,13 @@ export async function createBooking(req, res) {
     throw ApiError.forbidden('An active membership is required to book trainers');
   }
 
-  const trainer = await Trainer.findOne({ _id: trainerId, isApproved: true });
-  if (!trainer || !(await User.exists({ _id: trainer.user, isActive: true }))) {
-    throw ApiError.notFound('This trainer is not available for booking');
-  }
-
+  const trainer = await findBookableTrainer(trainerId);
   const start = new Date(sessionDate);
-  const now = Date.now();
-  if (start.getTime() < now + HOUR) {
-    throw ApiError.badRequest('Please choose a time at least 1 hour from now', { sessionDate: 'Too soon' });
-  }
-  if (start.getTime() > now + MAX_DAYS_AHEAD * 24 * HOUR) {
-    throw ApiError.badRequest(`Sessions can be booked up to ${MAX_DAYS_AHEAD} days ahead`, { sessionDate: 'Too far ahead' });
-  }
-  if (trainer.availability !== 'both' && trainer.availability !== mode) {
-    throw ApiError.badRequest(`This trainer only offers ${trainer.availability} sessions`, { mode: 'Not offered' });
-  }
+  assertBookableTime(start);
+  assertModeOffered(trainer, mode);
 
   const end = new Date(start.getTime() + durationHours * HOUR);
-  const booking = await withLock(`trainer:${trainer._id}`, async () => {
-    const clash = await Booking.exists({
-      trainer: trainer._id,
-      status: { $in: ['pending', 'confirmed'] },
-      sessionDate: { $lt: end },
-      sessionEnd: { $gt: start },
-    });
-    if (clash) throw ApiError.conflict('The trainer is already booked at that time. Please pick another slot.');
-
-    return Booking.create({
-      customer: req.user._id,
-      trainer: trainer._id,
-      sessionDate: start,
-      sessionEnd: end,
-      durationHours,
-      mode,
-      hourlyRate: trainer.hourlyRate,
-      totalCost: trainer.hourlyRate * durationHours,
-      notes,
-    });
-  });
+  const booking = await createIfSlotFree(trainer, { customerId: req.user._id, start, end, durationHours, mode, notes });
   res.status(201).json({ booking });
 }
 
