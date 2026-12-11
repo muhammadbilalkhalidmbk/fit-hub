@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { ApiError } from '../utils/ApiError.js';
+import { ensures, requires } from '../utils/contracts.js';
 
 const couponSchema = new mongoose.Schema(
   {
@@ -27,9 +28,16 @@ couponSchema.methods.assertUsable = function assertUsable(orderAmount) {
   }
 };
 
+/**
+ * Discount in whole rupees for an order amount.
+ * Precondition: orderAmount >= 0. Postcondition: 0 <= discount <= orderAmount.
+ */
 couponSchema.methods.calculateDiscount = function calculateDiscount(orderAmount) {
+  requires(orderAmount >= 0, 'the order amount cannot be negative');
   const discount = Math.round((orderAmount * this.discountPercentage) / 100);
-  return this.maxDiscountAmount ? Math.min(discount, this.maxDiscountAmount) : discount;
+  const result = this.maxDiscountAmount ? Math.min(discount, this.maxDiscountAmount) : discount;
+  ensures(result >= 0 && result <= orderAmount, 'the discount must stay between 0 and the order amount');
+  return result;
 };
 
 export const Coupon = mongoose.model('Coupon', couponSchema);

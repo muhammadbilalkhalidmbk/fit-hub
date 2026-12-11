@@ -44,7 +44,7 @@ const orderSchema = new mongoose.Schema(
 orderSchema.index({ 'items.seller': 1, createdAt: -1 });
 
 /** Derives the overall order status from its items' statuses. */
-function deriveStatus(items) {
+export function deriveStatus(items) {
   const active = items.filter((i) => i.status !== 'cancelled');
   if (active.length === 0) return 'cancelled';
   if (active.every((i) => i.status === 'delivered')) return 'delivered';
@@ -58,7 +58,7 @@ function deriveStatus(items) {
  * items only; any discount shrinks in the same proportion. A fully cancelled
  * order keeps its last amounts as a record.
  */
-function removeCancelledAmounts(order) {
+export function removeCancelledAmounts(order) {
   const active = order.items.filter((i) => i.status !== 'cancelled');
   if (active.length === 0 || active.length === order.items.length) return;
 
