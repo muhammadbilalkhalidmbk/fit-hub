@@ -32,14 +32,16 @@ export class InvariantError extends ContractViolationError {
   }
 }
 
-export function requires(condition, message) {
-  if (!condition) throw new PreconditionError(message);
+/** Throws `ErrorType` with `message` unless `condition` is truthy. */
+function check(ErrorType, condition, message) {
+  if (!condition) throw new ErrorType(message);
 }
 
-export function ensures(condition, message) {
-  if (!condition) throw new PostconditionError(message);
-}
+/** Precondition: what the caller must guarantee before calling a method. */
+export const requires = (condition, message) => check(PreconditionError, condition, message);
 
-export function invariant(condition, message) {
-  if (!condition) throw new InvariantError(message);
-}
+/** Postcondition: what a method guarantees to its caller when it returns. */
+export const ensures = (condition, message) => check(PostconditionError, condition, message);
+
+/** Invariant: a rule that must hold for an object or data set at all times. */
+export const invariant = (condition, message) => check(InvariantError, condition, message);
