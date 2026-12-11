@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { Coupon } from '../../src/models/Coupon.js';
 import { calculateOrderTotals } from '../../src/services/pricing.js';
 import { ApiError } from '../../src/utils/ApiError.js';
-import { PreconditionError } from '../../src/utils/contracts.js';
+import { PostconditionError, PreconditionError } from '../../src/utils/contracts.js';
 
 const line = (price, quantity) => ({ price, quantity });
 const coupon = (overrides = {}) => new Coupon({ code: 'TEST', discountPercentage: 10, ...overrides });
@@ -79,6 +79,18 @@ describe('calculateOrderTotals', () => {
 
     it('rejects a negative price', () => {
       assert.throws(() => calculateOrderTotals([line(-1, 1)]), PreconditionError);
+    });
+  });
+
+  describe('postconditions', () => {
+    const brokenCoupon = (discount) => ({ assertUsable() {}, calculateDiscount: () => discount });
+
+    it('refuses a discount larger than the subtotal', () => {
+      assert.throws(() => calculateOrderTotals([line(100, 1)], brokenCoupon(500)), PostconditionError);
+    });
+
+    it('refuses a negative discount', () => {
+      assert.throws(() => calculateOrderTotals([line(100, 1)], brokenCoupon(-5)), PostconditionError);
     });
   });
 });
