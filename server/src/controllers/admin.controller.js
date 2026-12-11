@@ -6,6 +6,7 @@ import { Seller } from '../models/Seller.js';
 import { Subscription } from '../models/Subscription.js';
 import { Trainer } from '../models/Trainer.js';
 import { User } from '../models/User.js';
+import { ordersToCsv } from '../services/reports.js';
 import { ApiError } from '../utils/ApiError.js';
 
 const MONTHS_IN_CHART = 6;
@@ -133,4 +134,12 @@ export async function setUserStatus(req, res) {
   user.isActive = req.body.isActive;
   await user.save();
   res.json({ user });
+}
+
+/** GET /api/admin/export/orders — all orders as a downloadable CSV file. */
+export async function exportOrders(_req, res) {
+  const orders = await Order.find().populate('user', 'name email').sort({ createdAt: -1 }).lean();
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="fithub-orders.csv"');
+  res.send(ordersToCsv(orders));
 }

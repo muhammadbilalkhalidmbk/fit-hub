@@ -9,6 +9,7 @@ const router = Router();
 router.use(requireRole('admin'));
 
 router.get('/stats', admin.getStats);
+router.get('/export/orders', admin.exportOrders);
 router.get('/customers', admin.listCustomers);
 router.get('/customers/:id', admin.getCustomer);
 router.patch('/users/:id/status', validate(userStatusSchema), admin.setUserStatus);
