@@ -53,8 +53,9 @@ function geminiKeyRestMs(error) {
   return retryIn ? Math.min(GEMINI_KEY_REST.maxMs, Math.ceil(Number(retryIn[1]) * 1000)) : GEMINI_KEY_REST.defaultMs;
 }
 
-async function requestGemini(apiKey, { model, system, messages, images, json, maxTokens, temperature, signal }) {
-  const contents = messages.map((message, index) => {
+/** Gemini wants "model"/"user" roles and puts attached images on the last message. */
+function toGeminiContents(messages, images) {
+  return messages.map((message, index) => {
     const parts = [{ text: message.content }];
     const isLast = index === messages.length - 1;
     if (isLast && images?.length) {
@@ -62,12 +63,14 @@ async function requestGemini(apiKey, { model, system, messages, images, json, ma
     }
     return { role: message.role === 'assistant' ? 'model' : 'user', parts };
   });
+}
 
+async function requestGemini(apiKey, { model, system, messages, images, json, maxTokens, temperature, signal }) {
   const data = await postJSON(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     headers: { 'x-goog-api-key': apiKey },
     body: {
       systemInstruction: { parts: [{ text: system }] },
-      contents,
+      contents: toGeminiContents(messages, images),
       generationConfig: {
         temperature,
         maxOutputTokens: maxTokens,
