@@ -3,6 +3,9 @@ import mongoose from 'mongoose';
 import multer from 'multer';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
+import { createLogger } from '../utils/logger.js';
+
+const log = createLogger('http');
 
 export function notFound(req, _res, next) {
   next(ApiError.notFound(`Route not found: ${req.method} ${req.originalUrl}`));
@@ -44,9 +47,11 @@ export async function errorHandler(err, req, res, _next) {
   const apiError = normalize(err);
 
   // A request that failed after multer saved a file should not leave orphans behind.
-  if (req.file?.path) await fs.unlink(req.file.path).catch(() => {});
+  if (req.file?.path) {
+    await fs.unlink(req.file.path).catch((err) => log.warn('could not remove an orphaned upload', err.message));
+  }
 
-  if (apiError.statusCode >= 500) console.error(err);
+  if (apiError.statusCode >= 500) log.error(`${req.method} ${req.originalUrl} failed`, err);
 
   res.status(apiError.statusCode).json({
     message: apiError.message,

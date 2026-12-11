@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createLogger } from './logger.js';
+
+const log = createLogger('files');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -13,11 +16,11 @@ export const PROGRESS_DIR = path.join(UPLOADS_DIR, 'progress'); // private AI bo
 /** Public URL path for an uploaded image file (stored on documents). */
 export const imageUrl = (filename) => `/uploads/images/${filename}`;
 
-/** Deletes a previously uploaded public image. Silently ignores missing files. */
+/** Deletes a previously uploaded public image. A file that cannot be removed is logged, not thrown. */
 export async function removeImage(url) {
   if (!url || !url.startsWith('/uploads/images/')) return;
   const filePath = path.join(IMAGES_DIR, path.basename(url));
-  await fs.unlink(filePath).catch(() => {});
+  await fs.unlink(filePath).catch((err) => log.warn(`could not delete ${filePath}`, err.message));
 }
 
 export async function ensureUploadDirs() {

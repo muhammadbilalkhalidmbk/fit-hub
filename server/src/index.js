@@ -3,6 +3,9 @@ import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { startAIScheduler } from './services/ai/scheduler.js';
 import { ensureUploadDirs } from './utils/files.js';
+import { createLogger } from './utils/logger.js';
+
+const log = createLogger('server');
 
 async function start() {
   await ensureUploadDirs();
@@ -10,11 +13,11 @@ async function start() {
   startAIScheduler();
 
   createApp().listen(env.port, () => {
-    console.log(`API running on http://localhost:${env.port} (${env.nodeEnv})`);
+    log.info(`API running on http://localhost:${env.port} (${env.nodeEnv})`);
   });
 }
 
 start().catch((err) => {
-  console.error('Failed to start server:', err.message);
+  log.error('Failed to start server', err);
   process.exit(1);
 });

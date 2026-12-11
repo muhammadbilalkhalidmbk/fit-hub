@@ -2,6 +2,9 @@ import { aiConfig } from '../../config/ai.js';
 import { AIUsageLog } from '../../models/AIUsageLog.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { PROVIDERS } from './providers.js';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger('ai');
 
 /**
  * Central AI gateway used by every AI feature.
@@ -44,12 +47,12 @@ function recordFailure(name, error) {
   h.lastErrorAt = new Date();
   if (h.consecutiveFailures >= aiConfig.circuitBreaker.failureThreshold) {
     h.openUntil = Date.now() + aiConfig.circuitBreaker.cooldownMs;
-    console.warn(`[ai] circuit opened for ${name} for ${aiConfig.circuitBreaker.cooldownMs / 1000}s: ${error.message}`);
+    log.warn(`circuit opened for ${name} for ${aiConfig.circuitBreaker.cooldownMs / 1000}s: ${error.message}`);
   }
 }
 
 function logUsage(entry) {
-  AIUsageLog.create(entry).catch((err) => console.error('[ai] usage log failed:', err.message));
+  AIUsageLog.create(entry).catch((err) => log.error('usage log failed', err));
 }
 
 /** OpenRouter spending guard: a hard daily cap on requests. */
@@ -103,7 +106,7 @@ export async function generate({ task, userId = null, system, messages, images =
     }
   }
 
-  console.error(`[ai] all providers failed for task "${task}":\n  ${attempts.join('\n  ') || 'no provider is configured/available'}`);
+  log.error(`all providers failed for task "${task}":\n  ${attempts.join('\n  ') || 'no provider is configured/available'}`);
   throw new ApiError(503, 'The AI coach is temporarily unavailable. Please try again in a minute.');
 }
 

@@ -1,3 +1,6 @@
+import { createLogger } from './logger.js';
+
+const log = createLogger('lock');
 const queues = new Map();
 
 /**
@@ -7,7 +10,7 @@ const queues = new Map();
  */
 export async function withLock(key, task) {
   const previous = queues.get(key) ?? Promise.resolve();
-  const current = previous.catch(() => {}).then(task);
+  const current = previous.catch((err) => log.debug('earlier task failed; running the next one', err.message)).then(task);
   queues.set(key, current);
   try {
     return await current;

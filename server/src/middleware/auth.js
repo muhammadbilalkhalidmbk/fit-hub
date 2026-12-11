@@ -1,6 +1,9 @@
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { AUTH_COOKIE, verifyToken } from '../utils/token.js';
+import { createLogger } from '../utils/logger.js';
+
+const log = createLogger('auth');
 
 /**
  * Runs on every request: if a valid auth cookie is present, attaches the
@@ -17,8 +20,9 @@ export async function loadUser(req, _res, next) {
     // "iat" is in whole seconds, so compare at the same precision.
     const changedAt = Math.floor((user?.passwordChangedAt?.getTime() ?? 0) / 1000);
     if (user?.isActive && iat >= changedAt) req.user = user;
-  } catch {
+  } catch (err) {
     // Invalid or expired token: treat the request as anonymous.
+    log.debug('ignored an invalid auth token', err.message);
   }
   next();
 }

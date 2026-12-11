@@ -8,6 +8,9 @@ import { COACH_PERSONA, sanitize } from '../../services/fitness/guard.js';
 import { forPortion, lookupBarcode, searchUSDA } from '../../services/nutrition/nutritionData.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { todayKey } from '../../utils/dates.js';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger('nutrition');
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number(value) || 0));
 
@@ -76,7 +79,7 @@ Reply with ONLY this JSON:
 /** GET /api/ai/food/search?q= — USDA lookup for manual entries. */
 export async function searchFood(req, res) {
   const foods = await searchUSDA(req.validatedQuery.q, 8).catch((err) => {
-    console.error('[nutrition] USDA search failed:', err.message);
+    log.error('USDA search failed', err);
     throw new ApiError(502, 'Food database is unavailable right now. You can still add the food manually.');
   });
   res.json({ foods });

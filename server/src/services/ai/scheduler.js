@@ -1,4 +1,7 @@
 import { createDailyFollowUps } from '../fitness/followUps.js';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger('ai-scheduler');
 
 const CHECK_EVERY_MS = 60 * 60 * 1000; // hourly
 const FIRST_HOUR = 6; // follow-ups appear from 6 AM server time
@@ -9,9 +12,9 @@ export function startAIScheduler() {
     if (new Date().getHours() < FIRST_HOUR) return;
     try {
       const created = await createDailyFollowUps();
-      if (created) console.log(`[ai-scheduler] created ${created} daily follow-up(s)`);
+      if (created) log.info(`created ${created} daily follow-up(s)`);
     } catch (err) {
-      console.error('[ai-scheduler] daily follow-ups failed:', err.message);
+      log.error('daily follow-ups failed', err);
     }
   };
   run();

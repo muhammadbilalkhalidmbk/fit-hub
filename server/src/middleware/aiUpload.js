@@ -4,6 +4,9 @@ import path from 'node:path';
 import multer from 'multer';
 import { ApiError } from '../utils/ApiError.js';
 import { PROGRESS_DIR } from '../utils/files.js';
+import { createLogger } from '../utils/logger.js';
+
+const log = createLogger('ai-upload');
 
 const MAX_BYTES = 6 * 1024 * 1024;
 const TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
@@ -54,7 +57,7 @@ export async function saveProgressPhoto(file) {
 export const progressPhotoPath = (filename) => path.join(PROGRESS_DIR, path.basename(filename));
 
 export async function deleteProgressPhoto(filename) {
-  if (filename) await fs.unlink(progressPhotoPath(filename)).catch(() => {});
+  if (filename) await fs.unlink(progressPhotoPath(filename)).catch((err) => log.warn('could not delete a progress photo', err.message));
 }
 
 export const toImagePart = (file) => ({ mimeType: file.mimetype, base64: file.buffer.toString('base64') });

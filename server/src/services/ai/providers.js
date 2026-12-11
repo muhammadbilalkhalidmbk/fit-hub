@@ -1,4 +1,7 @@
 import { aiConfig } from '../../config/ai.js';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger('ai');
 
 /** An error from one AI provider. `retryable` errors move on to the next model/provider. */
 export class ProviderError extends Error {
@@ -120,7 +123,7 @@ const gemini = {
         if (!restMs) throw error; // not a key problem: let the normal fallback handle it
         entry.restUntil = Date.now() + restMs;
         entry.lastError = error.message.slice(0, 200);
-        console.warn(`[ai] Gemini key ${entry.label} resting for ${Math.round(restMs / 1000)}s: ${entry.lastError}`);
+        log.warn(`Gemini key ${entry.label} resting for ${Math.round(restMs / 1000)}s: ${entry.lastError}`);
         lastError = error;
       }
     }
