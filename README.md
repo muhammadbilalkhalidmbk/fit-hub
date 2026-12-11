@@ -1,6 +1,6 @@
 # FitHub — Fitness Marketplace (MERN)
 
-[![CI](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/build.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/build.yml)
+[![CI](https://github.com/Hasnain-baloch2004/Fit-Hub/actions/workflows/build.yml/badge.svg)](https://github.com/Hasnain-baloch2004/Fit-Hub/actions/workflows/build.yml)
 
 FitHub is a fitness marketplace where members buy **one membership for every partner gym**, **book certified personal trainers**, and **shop supplements and equipment** from verified sellers.
 
