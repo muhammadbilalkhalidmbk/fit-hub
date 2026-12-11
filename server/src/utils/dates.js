@@ -1,3 +1,5 @@
+import { ensures, requires } from './contracts.js';
+
 /** Day keys are local calendar dates in "YYYY-MM-DD" form (server time zone). */
 
 export function dayKey(date = new Date()) {
@@ -27,3 +29,26 @@ export function weekStart(key = todayKey()) {
 }
 
 export const isDayKey = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+/** Adds calendar months without spilling over: 31 Jan + 1 month is the end of February. */
+export function addMonths(date, months) {
+  const result = new Date(date);
+  const day = result.getDate();
+  result.setDate(1);
+  result.setMonth(result.getMonth() + months);
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+  result.setDate(Math.min(day, lastDay));
+  return result;
+}
+
+/**
+ * When a membership that starts on `start` and lasts `months` months ends.
+ * Precondition: `months` is a whole number of at least 1.
+ * Postcondition: the end date is after the start date.
+ */
+export function membershipEnd(start, months) {
+  requires(Number.isInteger(months) && months >= 1, 'a membership lasts a whole number of months (at least 1)');
+  const end = addMonths(start, months);
+  ensures(end > start, 'a membership must end after it starts');
+  return end;
+}

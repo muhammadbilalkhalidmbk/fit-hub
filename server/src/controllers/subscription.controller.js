@@ -3,18 +3,8 @@ import { receiptPath } from '../middleware/upload.js';
 import { Plan } from '../models/Plan.js';
 import { Subscription } from '../models/Subscription.js';
 import { ApiError } from '../utils/ApiError.js';
+import { membershipEnd } from '../utils/dates.js';
 import { withLock } from '../utils/lock.js';
-
-/** Adds calendar months without spilling over: 31 Jan + 1 month is the end of February. */
-function addMonths(date, months) {
-  const result = new Date(date);
-  const day = result.getDate();
-  result.setDate(1);
-  result.setMonth(result.getMonth() + months);
-  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
-  result.setDate(Math.min(day, lastDay));
-  return result;
-}
 
 /** POST /api/subscriptions (customer, multipart with a "receipt" image) */
 export async function createSubscription(req, res) {
@@ -77,7 +67,7 @@ export async function approveSubscription(req, res) {
 
   subscription.status = 'active';
   subscription.startDate = startDate;
-  subscription.endDate = addMonths(startDate, subscription.planSnapshot.durationMonths);
+  subscription.endDate = membershipEnd(startDate, subscription.planSnapshot.durationMonths);
   subscription.reviewedAt = new Date();
   await subscription.save();
   await subscription.populate('user', 'name email phone');
