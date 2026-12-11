@@ -1,5 +1,7 @@
 # FitHub — Fitness Marketplace (MERN)
 
+[![CI](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/build.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/build.yml)
+
 FitHub is a fitness marketplace where members buy **one membership for every partner gym**, **book certified personal trainers**, and **shop supplements and equipment** from verified sellers.
 
 Built with **MongoDB, Express, React and Node.js**.
@@ -92,6 +94,10 @@ In development, the login page has one-click buttons for these accounts. Demo co
 | `npm run seed` | Reset the demo data |
 | `npm run build` | Build the client for production (`client/dist`) |
 | `npm start` | Start the API. With `NODE_ENV=production` it also serves `client/dist` |
+| `npm test` | Run the automated server tests (Node's built-in test runner) |
+| `npm run test:coverage` | Run the tests, write `server/coverage/lcov.info` and fail below 70% line coverage |
+| `npm run coverage:html -w server` | Turn the lcov file into an HTML report at `server/coverage/index.html` |
+| `npm run metrics` | Print code-quality metrics (long functions, magic numbers, duplicated code, ...) |
 
 ## Environment variables (`server/.env`)
 
@@ -103,6 +109,7 @@ In development, the login page has one-click buttons for these accounts. Demo co
 | `PORT` | `5000` | API port |
 | `APP_TIMEZONE` | `Asia/Karachi` | Decides when a new day starts (check-ins, food logs, daily limits) |
 | `CLIENT_URL` | `http://localhost:5173` | Allowed CORS origin in development |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` or `silent` |
 
 ## How key flows work
 
@@ -143,7 +150,16 @@ All endpoints live under `/api`. Errors are returned as `{ message, errors? }`, 
 | Orders | member: `POST /orders`, `GET /orders/mine`, `PATCH /:id/cancel` · seller: `GET /orders/seller` · admin: `GET /orders` · seller/admin: `PATCH /:id/status` |
 | Bookings | member: `POST /bookings`, `GET /bookings/mine`, `POST /:id/review` · trainer: `GET /bookings/trainer` · `PATCH /:id/status` |
 | Coupons | member: `POST /coupons/validate` · admin: `GET`, `POST`, `PATCH /:id`, `DELETE /:id` |
-| Admin | `GET /admin/stats`, `/admin/customers`, `/admin/customers/:id` · `PATCH /admin/users/:id/status` |
+| Admin | `GET /admin/stats`, `/admin/customers`, `/admin/customers/:id`, `/admin/export/orders` (CSV download) · `PATCH /admin/users/:id/status` |
+
+## Testing, quality and releases
+
+- **Tests:** `server/test/` mirrors `server/src/`. They cover validation boundaries, business rules (orders, bookings, memberships, coupons), middleware, the AI provider fallback and the order CSV export. Database calls are replaced by test doubles, so no MongoDB is needed.
+- **Design by contract:** `server/src/utils/contracts.js` provides `requires`, `ensures` and `invariant`; they guard order totals, coupon discounts and membership dates.
+- **Logging:** `server/src/utils/logger.js` (levels debug/info/warn/error). Application code does not call `console.*` directly.
+- **CI:** `.github/workflows/build.yml` installs, tests (with the coverage gate), measures code metrics and builds the client on every push and pull request.
+- **Releases:** pushing a tag such as `v1.0.0` builds `fithub-1.0.0.tar.gz` and publishes it as a GitHub Release (notes live in `docs/releases/`). Fixes only go into `release/1.0.0`.
+- **Evidence for the assignment:** `docs/quality/` (before/after metrics) and `docs/evidence/` (red/green test runs).
 
 ## License
 

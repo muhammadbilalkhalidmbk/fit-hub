@@ -1,0 +1,78 @@
+name: CI
+
+# Runs on every push and every pull request. A failing test, or line coverage
+# below 70%, fails the job (the quality gate). Pushing a tag such as v1.0.0 also
+# builds the release package and publishes a GitHub Release.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test and measure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with the coverage gate (fails below 70% lines)
+        run: npm run test:coverage
+
+      - name: Create the HTML coverage report
+        run: npm run coverage:html -w server
+
+      - name: Code metrics
+        run: npm run metrics | tee metrics.txt
+
+      - name: Build the React client
+        run: npm run build
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: |
+            server/coverage/
+            metrics.txt
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Package the runnable release
+        run: sh tools/package-release.sh
+
+      - name: Create the release and attach the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES="docs/releases/${TAG}.md"
+          gh release create "$TAG" release/fithub-*.tar.gz --title "FitHub ${TAG}" --notes-file "$NOTES"
