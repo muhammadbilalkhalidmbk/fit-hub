@@ -11,7 +11,9 @@
     "dev": "concurrently -n server,client -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
     "seed": "npm run seed -w server",
     "build": "npm run build -w client",
-    "start": "npm run start -w server"
+    "start": "npm run start -w server",
+    "test": "npm test -w server",
+    "metrics": "node tools/metrics.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.2.0"

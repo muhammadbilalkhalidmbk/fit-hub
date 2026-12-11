@@ -1,0 +1,5 @@
+#     throw new ERR_MODULE_NOT_FOUND(
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/claude/work/FitHub/server/src/utils/contracts.js' imported from /home/claude/work/FitHub/server/test/utils/contracts.test.js
+#   code: 'ERR_MODULE_NOT_FOUND',
+# tests 1
+# pass 0
