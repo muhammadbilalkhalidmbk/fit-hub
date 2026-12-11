@@ -6,6 +6,7 @@ import { WorkoutPlan } from '../../models/WorkoutPlan.js';
 import { generate, generateJSON } from '../../services/ai/aiClient.js';
 import { buildMemberContext, getTargets } from '../../services/fitness/context.js';
 import { buildFollowUpPrompt } from '../../services/fitness/followUps.js';
+import { dailyNutrition, summariseCheckins, summariseNutrition, summariseWeight, summariseWorkouts } from '../../services/fitness/weeklyStats.js';
 import { COACH_PERSONA, sanitize } from '../../services/fitness/guard.js';
 import { addDays, dayRange, todayKey, weekStart } from '../../utils/dates.js';
 
@@ -74,8 +75,6 @@ Write a short, warm, personalised follow-up (3–5 sentences): acknowledge what 
 
 /* ---------------- Weekly reports ---------------- */
 
-const avg = (values) => (values.length ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10 : null);
-
 /** Builds the weekly statistics from stored data only. */
 async function buildWeeklyStats(userId, start) {
   const days = dayRange(start, 7);
@@ -91,59 +90,14 @@ async function buildWeeklyStats(userId, start) {
   ]);
   const targets = await getTargets(userId, profile);
 
-  const daily = days.map((date) => {
-    const logs = foodLogs.filter((l) => l.date === date);
-    return {
-      date,
-      calories: Math.round(logs.reduce((s, l) => s + l.calories, 0)),
-      protein: Math.round(logs.reduce((s, l) => s + l.protein, 0)),
-      logged: logs.length > 0,
-    };
-  });
-  const loggedDays = daily.filter((d) => d.logged);
-  const onTarget = targets ? loggedDays.filter((d) => Math.abs(d.calories - targets.calories) <= targets.calories * 0.1).length : null;
-
-  const completions = plans.flatMap((p) => p.completions).filter((c) => c.date >= start && c.date <= end);
-  const activePlan = plans.find((p) => p.isActive);
-  const completedCheckins = checkins.filter((c) => c.status === 'completed');
-
-  const firstWeight = lastWeightBefore ?? weights[0] ?? null;
-  const lastWeight = weights.at(-1) ?? null;
-
   return {
     period: { start, end },
     goal: profile ? { goal: profile.goal, currentWeightKg: profile.weightKg, targetWeightKg: profile.targetWeightKg } : null,
     targets,
-    nutrition: {
-      daysLogged: loggedDays.length,
-      averageCalories: avg(loggedDays.map((d) => d.calories)),
-      averageProtein: avg(loggedDays.map((d) => d.protein)),
-      daysOnCalorieTarget: onTarget,
-      daily,
-    },
-    workouts: {
-      sessionsCompleted: new Set(completions.map((c) => c.date)).size,
-      exercisesCompleted: completions.length,
-      plannedSessions: activePlan ? activePlan.schedule.filter((d) => !d.isRest).length : null,
-      checkinWorkouts: completedCheckins.filter((c) => c.workoutDone).length,
-    },
-    checkins: {
-      completed: completedCheckins.length,
-      dietFollowed: {
-        yes: completedCheckins.filter((c) => c.dietFollowed === 'yes').length,
-        partly: completedCheckins.filter((c) => c.dietFollowed === 'partly').length,
-        no: completedCheckins.filter((c) => c.dietFollowed === 'no').length,
-      },
-      averageSleepHours: avg(completedCheckins.filter((c) => c.sleepHours != null).map((c) => c.sleepHours)),
-      averageEnergy: avg(completedCheckins.filter((c) => c.energyLevel != null).map((c) => c.energyLevel)),
-      averageWaterMl: avg(checkins.filter((c) => c.waterMl > 0).map((c) => c.waterMl)),
-    },
-    weight: {
-      start: firstWeight,
-      end: lastWeight,
-      changeKg: firstWeight && lastWeight && firstWeight !== lastWeight ? Math.round((lastWeight.weightKg - firstWeight.weightKg) * 10) / 10 : null,
-      entries: weights,
-    },
+    nutrition: summariseNutrition(dailyNutrition(days, foodLogs), targets),
+    workouts: summariseWorkouts({ plans, checkins, start, end }),
+    checkins: summariseCheckins(checkins),
+    weight: summariseWeight(weights, lastWeightBefore),
   };
 }
 
