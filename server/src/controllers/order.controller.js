@@ -1,7 +1,6 @@
 import { ORDER_ITEM_TRANSITIONS } from '../config/constants.js';
-import { Coupon } from '../models/Coupon.js';
 import { Order } from '../models/Order.js';
-import { placeOrder, restock } from '../services/order.service.js';
+import { placeOrder, settleCancellation } from '../services/order.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getMySeller } from './product.controller.js';
 
@@ -27,8 +26,7 @@ export async function cancelMyOrder(req, res) {
 
   order.items.forEach((item) => (item.status = 'cancelled'));
   await order.save();
-  await restock(order.items);
-  if (order.couponCode) await Coupon.updateOne({ code: order.couponCode }, { $inc: { usedCount: -1 } });
+  await settleCancellation(order, order.items);
   res.json({ order });
 }
 
@@ -87,13 +85,7 @@ export async function updateOrderStatus(req, res) {
 
   changed.forEach((item) => (item.status = status));
   await order.save();
-  if (status === 'cancelled') {
-    await restock(changed);
-    // Nothing left of the order: give the coupon use back.
-    if (order.status === 'cancelled' && order.couponCode) {
-      await Coupon.updateOne({ code: order.couponCode }, { $inc: { usedCount: -1 } });
-    }
-  }
+  if (status === 'cancelled') await settleCancellation(order, changed);
 
   await order.populate('user', 'name email');
   res.json({ order: seller ? toSellerView(order, seller._id) : order });

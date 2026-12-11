@@ -26,6 +26,17 @@ export async function releaseCoupon(match) {
   await Coupon.updateOne(match, { $inc: { usedCount: -1 } });
 }
 
+/**
+ * After items were cancelled: put their stock back and, if nothing is left of the
+ * order, give the coupon use back. Shared by customer and seller/admin cancellations.
+ */
+export async function settleCancellation(order, cancelledItems) {
+  await restock(cancelledItems);
+  if (order.status === 'cancelled' && order.couponCode) {
+    await releaseCoupon({ code: order.couponCode });
+  }
+}
+
 /** Loads the cart's products, insisting that every one is still on sale from a visible seller. */
 async function loadOrderableProducts(quantities) {
   const products = await Product.find({
