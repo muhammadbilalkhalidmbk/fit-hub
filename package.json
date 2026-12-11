@@ -1,6 +1,6 @@
 {
   "name": "fithub",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "FitHub - fitness marketplace for gyms, personal trainers, memberships and supplements (MERN stack)",
   "workspaces": [
