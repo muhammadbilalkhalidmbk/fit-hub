@@ -10,14 +10,19 @@ export const ACTIVITY_FACTORS = {
 
 const round = (value, step = 1) => Math.round(value / step) * step;
 
+/** BMI categories from the lowest upper bound up; the last entry catches everything above. */
+const BMI_CATEGORIES = [
+  { below: 18.5, label: 'Underweight' },
+  { below: 25, label: 'Healthy weight' },
+  { below: 30, label: 'Overweight' },
+  { below: Infinity, label: 'Obese' },
+];
+
 export function bmi(weightKg, heightCm) {
   // Categorise the rounded value so the label always matches the number shown.
   const value = Math.round((weightKg / (heightCm / 100) ** 2) * 10) / 10;
-  let category = 'Healthy weight';
-  if (value < 18.5) category = 'Underweight';
-  else if (value >= 30) category = 'Obese';
-  else if (value >= 25) category = 'Overweight';
-  return { value, category };
+  const { label } = BMI_CATEGORIES.find((category) => value < category.below);
+  return { value, category: label };
 }
 
 /** Basal metabolic rate (Mifflin–St Jeor). */
