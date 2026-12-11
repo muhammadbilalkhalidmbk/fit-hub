@@ -1,0 +1,119 @@
+{
+  "files": 87,
+  "linesOfCode": 4062,
+  "functions": 274,
+  "longFunctions": [
+    {
+      "file": "server/src/app.js",
+      "name": "createApp",
+      "startLine": 18,
+      "lines": 31
+    },
+    {
+      "file": "server/src/controllers/admin.controller.js",
+      "name": "getStats",
+      "startLine": 49,
+      "lines": 32
+    },
+    {
+      "file": "server/src/controllers/ai/checkins.controller.js",
+      "name": "submitCheckin",
+      "startLine": 37,
+      "lines": 38
+    },
+    {
+      "file": "server/src/controllers/ai/checkins.controller.js",
+      "name": "getWeeklyInsights",
+      "startLine": 112,
+      "lines": 33
+    },
+    {
+      "file": "server/src/controllers/ai/coach.controller.js",
+      "name": "chat",
+      "startLine": 51,
+      "lines": 50
+    },
+    {
+      "file": "server/src/controllers/ai/nutrition.controller.js",
+      "name": "scanFood",
+      "startLine": 24,
+      "lines": 54
+    },
+    {
+      "file": "server/src/controllers/ai/plans.controller.js",
+      "name": "generateDietPlan",
+      "startLine": 59,
+      "lines": 34
+    },
+    {
+      "file": "server/src/controllers/ai/plans.controller.js",
+      "name": "generateWorkoutPlan",
+      "startLine": 143,
+      "lines": 31
+    },
+    {
+      "file": "server/src/controllers/ai/progress.controller.js",
+      "name": "analyzeEntry",
+      "startLine": 34,
+      "lines": 43
+    },
+    {
+      "file": "server/src/controllers/ai/progress.controller.js",
+      "name": "createProgress",
+      "startLine": 85,
+      "lines": 31
+    },
+    {
+      "file": "server/src/controllers/booking.controller.js",
+      "name": "updateBookingStatus",
+      "startLine": 111,
+      "lines": 31
+    },
+    {
+      "file": "server/src/controllers/seller.controller.js",
+      "name": "getMySellerStats",
+      "startLine": 37,
+      "lines": 37
+    },
+    {
+      "file": "server/src/services/ai/aiClient.js",
+      "name": "generate",
+      "startLine": 63,
+      "lines": 44
+    },
+    {
+      "file": "server/src/services/ai/providers.js",
+      "name": "openAICompatible",
+      "startLine": 158,
+      "lines": 31
+    },
+    {
+      "file": "server/src/services/fitness/context.js",
+      "name": "buildMemberContext",
+      "startLine": 60,
+      "lines": 36
+    },
+    {
+      "file": "server/src/utils/csv.js",
+      "name": "parseCsv",
+      "startLine": 27,
+      "lines": 37
+    }
+  ],
+  "longest": {
+    "file": "server/src/controllers/ai/nutrition.controller.js",
+    "name": "scanFood",
+    "startLine": 24,
+    "lines": 54
+  },
+  "magicNumbers": 196,
+  "consoleCalls": 0,
+  "emptyCatches": 0,
+  "unusedImports": 0,
+  "duplicates": {
+    "regions": 7,
+    "lines": 71
+  },
+  "styleWarnings": 212,
+  "bugProneFindings": 0
+}

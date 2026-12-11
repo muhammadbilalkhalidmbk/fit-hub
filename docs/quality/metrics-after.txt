@@ -1,0 +1,26 @@
+Files: 87   Lines of code: 4062   Functions: 274
+Style warnings (long functions + magic numbers + console.*): 212
+  long functions (>30 lines): 16
+  magic numbers: 196
+  console.* calls: 0
+Bug-prone findings (empty catch + unused imports): 0
+  empty catch handlers: 0
+  unused imports: 0
+Longest function: 54 lines (scanFood in server/src/controllers/ai/nutrition.controller.js:24)
+Duplicated regions (>=4 lines): 7 (71 lines)
+  - 31 lines: createApp (server/src/app.js:18)
+  - 32 lines: getStats (server/src/controllers/admin.controller.js:49)
+  - 38 lines: submitCheckin (server/src/controllers/ai/checkins.controller.js:37)
+  - 33 lines: getWeeklyInsights (server/src/controllers/ai/checkins.controller.js:112)
+  - 50 lines: chat (server/src/controllers/ai/coach.controller.js:51)
+  - 54 lines: scanFood (server/src/controllers/ai/nutrition.controller.js:24)
+  - 34 lines: generateDietPlan (server/src/controllers/ai/plans.controller.js:59)
+  - 31 lines: generateWorkoutPlan (server/src/controllers/ai/plans.controller.js:143)
+  - 43 lines: analyzeEntry (server/src/controllers/ai/progress.controller.js:34)
+  - 31 lines: createProgress (server/src/controllers/ai/progress.controller.js:85)
+  - 31 lines: updateBookingStatus (server/src/controllers/booking.controller.js:111)
+  - 37 lines: getMySellerStats (server/src/controllers/seller.controller.js:37)
+  - 44 lines: generate (server/src/services/ai/aiClient.js:63)
+  - 31 lines: openAICompatible (server/src/services/ai/providers.js:158)
+  - 36 lines: buildMemberContext (server/src/services/fitness/context.js:60)
+  - 37 lines: parseCsv (server/src/utils/csv.js:27)
