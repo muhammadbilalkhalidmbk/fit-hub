@@ -9,6 +9,13 @@ export function dayKey(date = new Date()) {
 
 export const todayKey = () => dayKey();
 
+/** Midnight at the start of today (server time zone). */
+export function startOfToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
 /** "2026-12-09" + n days */
 export function addDays(key, days) {
   const [y, m, d] = key.split('-').map(Number);

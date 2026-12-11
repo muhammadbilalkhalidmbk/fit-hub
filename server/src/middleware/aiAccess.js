@@ -3,6 +3,7 @@ import { aiConfig } from '../config/ai.js';
 import { AIUsageLog } from '../models/AIUsageLog.js';
 import { Subscription } from '../models/Subscription.js';
 import { ApiError } from '../utils/ApiError.js';
+import { startOfToday } from '../utils/dates.js';
 
 /**
  * Works out the AI access level on the server — the client is never trusted:
@@ -29,12 +30,6 @@ export function requireMember(req, _res, next) {
   }
   next();
 }
-
-const startOfToday = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-};
 
 /** How many AI calls the user has made today and their daily allowance. */
 export async function getQuota(req) {

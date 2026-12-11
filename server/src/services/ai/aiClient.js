@@ -1,6 +1,7 @@
 import { aiConfig } from '../../config/ai.js';
 import { AIUsageLog } from '../../models/AIUsageLog.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { startOfToday } from '../../utils/dates.js';
 import { PROVIDERS } from './providers.js';
 import { createLogger } from '../../utils/logger.js';
 
@@ -22,12 +23,6 @@ const health = new Map(
 );
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const startOfToday = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-};
-
 function isCircuitOpen(name) {
   return health.get(name).openUntil > Date.now();
 }

@@ -65,3 +65,12 @@ describe('day keys', () => {
     for (const bad of ['2026-1-1', '11-12-2026', '', null, 20261211]) assert.equal(isDayKey(bad), false);
   });
 });
+
+describe('startOfToday', () => {
+  it('is midnight of the current day', async () => {
+    const { startOfToday } = await import('../../src/utils/dates.js');
+    const start = startOfToday();
+    assert.deepEqual([start.getHours(), start.getMinutes(), start.getSeconds(), start.getMilliseconds()], [0, 0, 0, 0]);
+    assert.equal(dayKey(start), dayKey(new Date()));
+  });
+});

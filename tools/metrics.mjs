@@ -72,7 +72,7 @@ export function strip(source) {
       out += ch;
       i += 1;
       lastSignificant = ch;
-    } else if (ch === '/' && regexAllowedAfter.has(lastSignificant)) {
+    } else if (ch === '/' && (regexAllowedAfter.has(lastSignificant) || /(?:^|[^\w$.])(?:return|typeof|case|throw|else|do|in|of|void|delete|new)\s*$/.test(out))) {
       out += '/';
       i += 1;
       let inClass = false;
