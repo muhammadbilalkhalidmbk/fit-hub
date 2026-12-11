@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { ORDER_ITEM_STATUS } from '../config/constants.js';
+import { invariant } from '../utils/contracts.js';
 
 /**
  * One order can contain products from several sellers. Each item keeps its own
@@ -68,6 +69,7 @@ export function removeCancelledAmounts(order) {
   order.discount = Math.round((order.discount * subtotal) / order.subtotal);
   order.subtotal = subtotal;
   order.total = subtotal - order.discount;
+  invariant(order.discount >= 0 && order.total === order.subtotal - order.discount, 'order totals must stay consistent: total = subtotal - discount');
 }
 
 orderSchema.pre('save', function syncOrder() {

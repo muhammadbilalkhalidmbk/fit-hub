@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { InvariantError } from '../../src/utils/contracts.js';
 import { Order, deriveStatus, removeCancelledAmounts } from '../../src/models/Order.js';
 
 const items = (...statuses) => statuses.map((status) => ({ status }));
@@ -35,6 +36,11 @@ describe('removeCancelledAmounts', () => {
     const o = order([[1000, 1, 'pending'], [1000, 1, 'cancelled']], 2000, 200);
     removeCancelledAmounts(o);
     assert.deepEqual([o.subtotal, o.discount, o.total], [1000, 100, 900]);
+  });
+
+  it('rejects an order whose discount is negative (class invariant)', () => {
+    const o = order([[1000, 1, 'pending'], [1000, 1, 'cancelled']], 2000, -200);
+    assert.throws(() => removeCancelledAmounts(o), InvariantError);
   });
 
   it('keeps the original amounts when nothing was cancelled', () => {
