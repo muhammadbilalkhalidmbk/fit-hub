@@ -25,3 +25,6 @@ Thumbs.db
 node_modules
 coverage/
 release/
+
+# Local MongoDB binaries and data (never commit)
+local-mongodb/
