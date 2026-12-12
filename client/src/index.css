@@ -1,0 +1,263 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. "brand" is the volt-lime accent, "ink" the neutral scale.
+ * Swap these values to re-theme the whole app.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  --color-brand-50: #f7fee7;
+  --color-brand-100: #ecfccb;
+  --color-brand-200: #d9f99d;
+  --color-brand-300: #bef264;
+  --color-brand-400: #a3e635;
+  --color-brand-500: #84cc16;
+  --color-brand-600: #65a30d;
+  --color-brand-700: #4d7c0f;
+  --color-brand-800: #3f6212;
+  --color-brand-900: #365314;
+
+  --color-ink-50: #fafafa;
+  --color-ink-100: #f4f4f5;
+  --color-ink-200: #e4e4e7;
+  --color-ink-300: #d4d4d8;
+  --color-ink-400: #a1a1aa;
+  --color-ink-500: #71717a;
+  --color-ink-600: #52525b;
+  --color-ink-700: #3f3f46;
+  --color-ink-800: #27272a;
+  --color-ink-900: #18181b;
+  --color-ink-950: #09090b;
+
+  /* Dark theme: charcoal with a hint of green, so the lime accent feels at home */
+  --color-page: #0e110c;
+  --color-section: #12160f;
+  --color-surface: #181d14;
+  --color-surface-2: #1f251a;
+  --color-surface-3: #2a3123;
+  --color-line: #2c3425;
+  --color-line-strong: #434d37;
+  --color-fg: #f3f6ee;
+  --color-fg-soft: #c4cbb9;
+  --color-muted: #949d88;
+
+  /* Chart series (validated categorical slots 1 & 2) */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+
+  /* Space reserved for the floating navbar (pt-nav, -mt-nav, …) */
+  --spacing-nav: 5.5rem;
+
+  --animate-fade-up: fade-up 0.4s ease-out both;
+  --animate-page: fade-up 0.35s ease-out backwards;
+  --animate-slide-in: slide-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.35s ease-out;
+  --animate-grow: grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-scroll-cue: scroll-cue 1.8s ease-in-out infinite;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-shimmer: shimmer 5s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow: glow 6s ease-in-out infinite;
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+
+  /* Bars and meters filling up from the start edge */
+  @keyframes grow {
+    from {
+      width: 0;
+    }
+  }
+
+  @keyframes grow-up {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Light sweeping across gradient text */
+  @keyframes shimmer {
+    0%,
+    30% {
+      background-position: 100% 0;
+    }
+    70%,
+    100% {
+      background-position: 0% 0;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes scroll-cue {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(200%);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Cards that lift and catch a lime edge under the pointer */
+@utility card-hover {
+  transition:
+    translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+
+  &:hover {
+    translate: 0 -6px;
+    border-color: rgb(163 230 53 / 0.45);
+    box-shadow: 0 20px 40px -20px rgb(163 230 53 / 0.35);
+  }
+}
+
+/* Children of a grid or list appear one after another */
+@utility stagger {
+  & > * {
+    animation: fade-up 0.5s ease-out backwards;
+  }
+  & > :nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  & > :nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  & > :nth-child(4) {
+    animation-delay: 0.21s;
+  }
+  & > :nth-child(5) {
+    animation-delay: 0.28s;
+  }
+  & > :nth-child(6) {
+    animation-delay: 0.35s;
+  }
+  & > :nth-child(7) {
+    animation-delay: 0.42s;
+  }
+  & > :nth-child(n + 8) {
+    animation-delay: 0.49s;
+  }
+}
+
+@layer components {
+  /* Sections that slide into view while scrolling (see components/ui/Reveal) */
+  .reveal {
+    opacity: 0;
+    translate: 0 32px;
+    transition:
+      opacity 0.7s ease,
+      translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .reveal[data-visible='true'] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  dialog[open] {
+    animation: modal-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    color-scheme: dark; /* native inputs, date pickers and scrollbars follow the theme */
+  }
+
+  body {
+    @apply bg-page font-sans text-fg;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
