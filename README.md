@@ -6,6 +6,17 @@ FitHub is a fitness marketplace where members buy **one membership for every par
 
 Built with **MongoDB, Express, React and Node.js**.
 
+## Team
+
+| Member | Role in the project |
+| --- | --- |
+| Muhammad Bilal Khalid | _fill in_ |
+| Muhammad Hasnain Baloch | _fill in_ |
+| Muhammad Hissan Malik | _fill in_ |
+
+Course: SE 321 – Software Construction and Development, Air University Islamabad.
+Who wrote what is visible in the commit history and the pull requests.
+
 ## Features
 
 | Role | What they can do |
@@ -97,6 +108,7 @@ In development, the login page has one-click buttons for these accounts. Demo co
 | `npm test` | Run the automated server tests (Node's built-in test runner) |
 | `npm run test:coverage` | Run the tests, write `server/coverage/lcov.info` and fail below 70% line coverage |
 | `npm run coverage:html -w server` | Turn the lcov file into an HTML report at `server/coverage/index.html` |
+| `npm run lint` | Run ESLint on the server code (style and bug-prone checks) |
 | `npm run metrics` | Print code-quality metrics (long functions, magic numbers, duplicated code, ...) |
 
 ## Environment variables (`server/.env`)
@@ -160,6 +172,30 @@ All endpoints live under `/api`. Errors are returned as `{ message, errors? }`, 
 - **CI:** `.github/workflows/build.yml` installs, tests (with the coverage gate), measures code metrics and builds the client on every push and pull request.
 - **Releases:** pushing a tag such as `v1.0.0` builds `fithub-1.0.0.tar.gz` and publishes it as a GitHub Release (notes live in `docs/releases/`). Fixes only go into `release/1.0.0`.
 - **Evidence for the assignment:** `docs/quality/` (before/after metrics) and `docs/evidence/` (red/green test runs).
+
+## Data and persistence
+
+Application data is stored in **MongoDB** (collections for users, gyms, trainers, plans,
+subscriptions, products, orders, bookings, reviews, coupons and the AI coach data), so it
+survives a restart. Uploaded images and payment receipts are stored as files under
+`server/uploads/` (receipts are private). The admin can export all orders as a **CSV**
+file (`GET /api/admin/export/orders`): one header line, one line per order, RFC 4180
+quoting, UTF-8. Seed data comes from `server/src/seed/seed.js`.
+
+## Documentation
+
+| Topic | File |
+| --- | --- |
+| Design patterns | `docs/patterns.md` |
+| Pre/postconditions and invariants | `docs/specifications.md` |
+| Errors and logging | `docs/error-handling.md` |
+| Concurrency | `docs/concurrency.md` |
+| Test plan, coverage | `docs/test-plan.md`, `docs/coverage/` |
+| Defect log | `docs/defects.md` |
+| Static analysis and refactoring | `docs/quality/`, `docs/refactoring-report.md` |
+| User guide | `docs/user-guide.md` |
+| Release notes and changes | `docs/releases/v1.0.0.md`, `CHANGELOG.md` |
+| Final report | `docs/final-report.pdf` |
 
 ## License
 
