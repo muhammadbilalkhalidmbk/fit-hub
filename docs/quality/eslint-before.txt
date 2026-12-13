@@ -1,0 +1,95 @@
+# ESLint before refactoring (baseline commit 2dd1146, eslint v10.1.0, config eslint.config.mjs)
+
+server/src/app.js
+  18:8  warning  Function 'createApp' has too many lines (31). Maximum allowed is 30  max-lines-per-function
+
+server/src/config/db.js
+  7:3  warning  Unexpected console statement  no-console
+
+server/src/controllers/admin.controller.js
+  48:8   warning  Async function 'getStats' has too many lines (32). Maximum allowed is 30  max-lines-per-function
+  99:33  warning  'password' is defined but never used                                      no-unused-vars
+
+server/src/controllers/ai/checkins.controller.js
+   36:8   warning  Async function 'submitCheckin' has too many lines (38). Maximum allowed is 30      max-lines-per-function
+   40:15  warning  Expected '!==' and instead saw '!='                                                eqeqeq
+   80:1   warning  Async function 'buildWeeklyStats' has too many lines (69). Maximum allowed is 30   max-lines-per-function
+  137:75  warning  Expected '!==' and instead saw '!='                                                eqeqeq
+  138:72  warning  Expected '!==' and instead saw '!='                                                eqeqeq
+  158:8   warning  Async function 'getWeeklyInsights' has too many lines (33). Maximum allowed is 30  max-lines-per-function
+  160:11  warning  'daily' is assigned a value but never used                                         no-unused-vars
+
+server/src/controllers/ai/coach.controller.js
+  51:8  warning  Async function 'chat' has too many lines (50). Maximum allowed is 30  max-lines-per-function
+  51:8  warning  Async function 'chat' has a complexity of 11. Maximum allowed is 10   complexity
+
+server/src/controllers/ai/nutrition.controller.js
+  21:8  warning  Async function 'scanFood' has too many lines (54). Maximum allowed is 30  max-lines-per-function
+  79:5  warning  Unexpected console statement                                              no-console
+
+server/src/controllers/ai/plans.controller.js
+   59:8  warning  Async function 'generateDietPlan' has too many lines (34). Maximum allowed is 30     max-lines-per-function
+  143:8  warning  Async function 'generateWorkoutPlan' has too many lines (31). Maximum allowed is 30  max-lines-per-function
+
+server/src/controllers/ai/progress.controller.js
+  34:1   warning  Async function 'analyzeEntry' has too many lines (43). Maximum allowed is 30    max-lines-per-function
+  85:8   warning  Async function 'createProgress' has too many lines (31). Maximum allowed is 30  max-lines-per-function
+  85:8   warning  Async function 'createProgress' has a complexity of 14. Maximum allowed is 10   complexity
+  87:29  warning  Expected '===' and instead saw '=='                                             eqeqeq
+  87:83  warning  Expected '===' and instead saw '=='                                             eqeqeq
+
+server/src/controllers/booking.controller.js
+  13:8  warning  Async function 'createBooking' has too many lines (48). Maximum allowed is 30        max-lines-per-function
+  92:8  warning  Async function 'updateBookingStatus' has too many lines (31). Maximum allowed is 30  max-lines-per-function
+  92:8  warning  Async function 'updateBookingStatus' has a complexity of 14. Maximum allowed is 10   complexity
+
+server/src/controllers/seller.controller.js
+  37:8  warning  Async function 'getMySellerStats' has too many lines (37). Maximum allowed is 30  max-lines-per-function
+
+server/src/controllers/trainer.controller.js
+  51:8  warning  Async function 'getTrainer' has a complexity of 12. Maximum allowed is 10  complexity
+
+server/src/index.js
+  13:5  warning  Unexpected console statement  no-console
+  18:3  warning  Unexpected console statement  no-console
+
+server/src/middleware/error.js
+  12:1   warning  Function 'normalize' has a complexity of 13. Maximum allowed is 10  complexity
+  49:35  warning  Unexpected console statement                                        no-console
+
+server/src/seed/seed.js
+   75:1  warning  Async function 'seed' has too many lines (137). Maximum allowed is 30  max-lines-per-function
+  204:3  warning  Unexpected console statement                                           no-console
+  205:3  warning  Unexpected console statement                                           no-console
+  215:5  warning  Unexpected console statement                                           no-console
+
+server/src/services/ai/aiClient.js
+   47:5   warning  Unexpected console statement                                              no-console
+   52:43  warning  Unexpected console statement                                              no-console
+   65:8   warning  Async function 'generate' has too many lines (44). Maximum allowed is 30  max-lines-per-function
+   65:8   warning  Async function 'generate' has a complexity of 21. Maximum allowed is 10   complexity
+  106:3   warning  Unexpected console statement                                              no-console
+
+server/src/services/ai/providers.js
+   53:1  warning  Async function 'requestGemini' has too many lines (35). Maximum allowed is 30  max-lines-per-function
+   53:1  warning  Async function 'requestGemini' has a complexity of 13. Maximum allowed is 10   complexity
+  123:9  warning  Unexpected console statement                                                   no-console
+  152:1  warning  Function 'openAICompatible' has too many lines (31). Maximum allowed is 30     max-lines-per-function
+  164:5  warning  Async method 'call' has a complexity of 12. Maximum allowed is 10              complexity
+
+server/src/services/ai/scheduler.js
+  12:20  warning  Unexpected console statement  no-console
+  14:7   warning  Unexpected console statement  no-console
+
+server/src/services/fitness/context.js
+  60:8   warning  Async function 'buildMemberContext' has too many lines (36). Maximum allowed is 30  max-lines-per-function
+  87:58  warning  Expected '!==' and instead saw '!='                                                 eqeqeq
+
+server/src/services/fitness/followUps.js
+  16:8  warning  Async function 'buildFollowUpPrompt' has a complexity of 11. Maximum allowed is 10  complexity
+
+server/src/services/order.service.js
+  28:8  warning  Async function 'placeOrder' has too many lines (80). Maximum allowed is 30  max-lines-per-function
+  28:8  warning  Async function 'placeOrder' has a complexity of 12. Maximum allowed is 10   complexity
+
+✖ 52 problems (0 errors, 52 warnings)

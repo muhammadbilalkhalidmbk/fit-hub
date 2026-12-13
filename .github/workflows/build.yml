@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint (ESLint)
+        run: npm run lint
+
       - name: Run tests with the coverage gate (fails below 70% lines)
         run: npm run test:coverage
 
