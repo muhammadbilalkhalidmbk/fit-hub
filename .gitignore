@@ -24,6 +24,7 @@ Thumbs.db
 .idea/
 node_modules
 coverage/
+!docs/coverage/
 release/
 
 # Local MongoDB binaries and data (never commit)

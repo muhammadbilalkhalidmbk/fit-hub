@@ -1,0 +1,7 @@
+# Summary extracted from captured npm run test:coverage output
+tests 431
+suites 83
+pass 431
+fail 0
+all files | lines 75.29% | branches 93.55% | functions 64.95%
+Coverage report written to coverage/index.html (75.29% lines)
